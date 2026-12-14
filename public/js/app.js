@@ -42,6 +42,8 @@ function initSocket() {
 
 // Dashboard
 async function refreshDashboard() {
+  const btn = document.querySelector('.header-actions .btn');
+  if (btn) { btn.textContent = 'Refreshing...'; btn.disabled = true; }
   try {
     const res = await fetch(API + '/api/dashboard/stats');
     const stats = await res.json();
@@ -54,6 +56,7 @@ async function refreshDashboard() {
   } catch (e) {
     console.error('Dashboard refresh failed:', e);
   }
+  if (btn) { btn.textContent = 'Refresh'; btn.disabled = false; }
 }
 
 function addQueryToFeed(data) {

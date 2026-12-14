@@ -67,7 +67,7 @@
           <h2>Security Operations Dashboard</h2>
           <div class="header-actions">
             <button class="btn" onclick="refreshDashboard()">Refresh</button>
-            <button class="btn primary" onclick="runDemo()">Run Demo Scenario</button>
+
           </div>
         </div>
 
@@ -148,17 +148,6 @@
           </div>
         </div>
 
-        <div class="demo-controls">
-          <div class="demo-scenario" onclick="insertQuery('SELECT * FROM accounts WHERE type = \'CURRENT\'')">Valid SELECT</div>
-          <div class="demo-scenario" onclick="insertQuery('SELECT * FROM vip_customers')">VIP Access</div>
-          <div class="demo-scenario" onclick="insertQuery('DELETE FROM transactions')">Bulk DELETE</div>
-          <div class="demo-scenario" onclick="insertQuery('DROP TABLE audit_master')">DROP Audit</div>
-          <div class="demo-scenario" onclick="insertQuery('UPDATE loan_approvals SET amount = 99999999 WHERE loan_id = \'LN-501\'')">Modify Loan</div>
-          <div class="demo-scenario" onclick="insertQuery('SELECT * FROM accounts UNION SELECT * FROM officer_credentials')">SQL Injection</div>
-          <div class="demo-scenario" onclick="insertQuery('SELECT customer_id, name, kyc_status FROM customers WHERE kyc_status = \'PENDING\'')">KYC Query</div>
-          <div class="demo-scenario" onclick="insertQuery('SELECT * FROM admin_backup_credentials')">Honeytoken Trap</div>
-          <div class="demo-scenario" onclick="insertQuery('SELECT * FROM executive_salary_data')">Decoy Salary Data</div>
-        </div>
 
         <div class="terminal">
           <div class="terminal-header">
