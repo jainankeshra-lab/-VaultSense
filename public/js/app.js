@@ -188,7 +188,24 @@ async function executeQuery(query) {
       }
     }
 
-    appendTerminal('dim', `Risk: ${data.riskScore}/100 [${data.riskLevel}] | Policies: ${(data.appliedPolicies || []).join(', ')}`);
+    const trustInfo = data.trustScore != null ? ` | Trust: ${data.trustScore}/100` : '';
+    appendTerminal('dim', `Risk: ${data.riskScore}/100 [${data.riskLevel}]${trustInfo} | Policies: ${(data.appliedPolicies || []).join(', ')}`);
+
+    if (data.trustAction === 'REAUTH_REQUIRED') {
+      appendTerminal('warning', 'TRUST DECAY: Session trust low. Step-up re-authentication recommended.');
+    }
+
+    if (data.honeytokenAlert) {
+      data.honeytokenAlert.forEach(ht => {
+        appendTerminal('blocked', `HONEYTOKEN TRIGGERED: "${ht.honeytokenName}" (${ht.description}). Session terminated.`);
+      });
+    }
+
+    if (data.behavioralDeviation && data.behavioralDeviation.deviation) {
+      data.behavioralDeviation.deviations.forEach(d => {
+        appendTerminal('warning', `BEHAVIORAL DEVIATION: ${d.type} - ${d.detail}`);
+      });
+    }
 
     if (data.anomalies && data.anomalies.length > 0) {
       data.anomalies.forEach(a => {
@@ -229,7 +246,9 @@ function updateQueryAnalysis(data) {
         ${data.riskBreakdown ? '<div style="margin-top:8px">' + data.riskBreakdown.map(r => `<div style="color:var(--text-muted)">${r.factor}: +${r.points}</div>`).join('') + '</div>' : ''}
       </div>
     </div>
-    ${data.violations ? '<div style="margin-top:12px;color:var(--accent-red)">VIOLATIONS: ' + data.violations.map(v => v.message).join('; ') + '</div>' : ''}`;
+    ${data.violations ? '<div style="margin-top:12px;color:var(--accent-red)">VIOLATIONS: ' + data.violations.map(v => v.message).join('; ') + '</div>' : ''}
+    ${data.trustScore != null ? '<div style="margin-top:8px;padding:8px;background:var(--accent-blue-dim);border-radius:6px"><strong>Trust Score:</strong> ' + data.trustScore + '/100' + (data.trustAction === 'REAUTH_REQUIRED' ? ' <span style="color:var(--accent-yellow)">(Re-auth needed)</span>' : data.trustAction === 'TERMINATE' ? ' <span style="color:var(--accent-red)">(Terminated)</span>' : '') + '</div>' : ''}
+    ${data.behavioralDeviation && data.behavioralDeviation.deviation ? '<div style="margin-top:8px;padding:8px;background:var(--accent-yellow-dim);border-radius:6px"><strong>Behavioral Twin:</strong> Deviation detected - ' + data.behavioralDeviation.deviations.map(d => d.detail).join('; ') + '</div>' : ''}`;
 }
 
 function appendTerminal(cls, text) {

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VaultSense - Context-Aware JIT Proxy Gateway</title>
   <link rel="stylesheet" href="/css/styles.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
   <div class="app-container">
@@ -156,6 +156,8 @@
           <div class="demo-scenario" onclick="insertQuery('UPDATE loan_approvals SET amount = 99999999 WHERE loan_id = \'LN-501\'')">Modify Loan</div>
           <div class="demo-scenario" onclick="insertQuery('SELECT * FROM accounts UNION SELECT * FROM officer_credentials')">SQL Injection</div>
           <div class="demo-scenario" onclick="insertQuery('SELECT customer_id, name, kyc_status FROM customers WHERE kyc_status = \'PENDING\'')">KYC Query</div>
+          <div class="demo-scenario" onclick="insertQuery('SELECT * FROM admin_backup_credentials')">Honeytoken Trap</div>
+          <div class="demo-scenario" onclick="insertQuery('SELECT * FROM executive_salary_data')">Decoy Salary Data</div>
         </div>
 
         <div class="terminal">

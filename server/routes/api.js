@@ -9,6 +9,9 @@ const anomalyDetector = require('../modules/anomaly-detector');
 const riskScorer = require('../modules/risk-scorer');
 const makerChecker = require('../modules/maker-checker');
 const compliance = require('../modules/compliance');
+const trustDecay = require('../modules/trust-decay');
+const honeytoken = require('../modules/honeytoken');
+const behavioralTwin = require('../modules/behavioral-twin');
 const config = require('../config');
 
 router.post('/auth/login', (req, res) => {
@@ -29,6 +32,7 @@ router.post('/auth/login', (req, res) => {
   }
 
   const { token, sessionId } = jwtAuth.issueToken(userId, ticketId, validation.ticket.scope);
+  trustDecay.initSession(sessionId, userId);
   auditChain.logAccess(sessionId, userId, 'LOGIN_SUCCESS', { ticketId });
 
   res.json({
@@ -68,12 +72,47 @@ router.post('/query/execute', (req, res) => {
   }
 
   const parsed = sqlParser.parse(query);
+
+  const honeytokenTriggers = honeytoken.checkQuery(parsed, query);
+  if (honeytokenTriggers.length > 0) {
+    honeytokenTriggers.forEach(ht => {
+      auditChain.logAnomaly(sessionId, session.userId, 'HONEYTOKEN_TRIGGERED', ht);
+    });
+    jwtAuth.revokeSession(sessionId);
+    const auditEntry = auditChain.logQuery(sessionId, session.userId, query, parsed, 'BLOCK', {
+      riskScore: 100, violations: [{ policy: 'honeytokenDetection', message: 'Honeytoken access detected' }], ticketId: session.ticketId
+    });
+    return res.status(403).json({
+      queryId: auditEntry.id, decision: 'BLOCK', riskScore: 100, riskLevel: 'CRITICAL',
+      violations: [{ policy: 'honeytokenDetection', message: `Honeytoken "${honeytokenTriggers[0].honeytokenName}" triggered. Session terminated.` }],
+      vaultsense: `[VaultSense CRITICAL]: Honeytoken access detected. Decoy asset "${honeytokenTriggers[0].value}" accessed. Session terminated.`,
+      honeytokenAlert: honeytokenTriggers,
+      parsed: { operation: parsed.operation, tables: parsed.tables, isDestructive: parsed.isDestructive, touchesSensitive: parsed.touchesSensitive }
+    });
+  }
+
   const policyResult = policyEngine.evaluate(parsed, session, session.ticketId);
   const riskResult = riskScorer.calculateQueryRisk(parsed, session, policyResult);
   const anomalies = anomalyDetector.trackActivity(session.userId, parsed, policyResult.decision);
 
+  behavioralTwin.learn(session.userId, parsed);
+  const twinDeviation = behavioralTwin.checkDeviation(session.userId, parsed);
+  if (twinDeviation.deviation) {
+    twinDeviation.deviations.forEach(d => {
+      anomalies.push({ type: 'BEHAVIORAL_DEVIATION', severity: 'HIGH', message: d.detail, userId: session.userId });
+    });
+  }
+
+  const trustResult = trustDecay.applyQueryDecay(sessionId, parsed, anomalies.length > 0);
+
   policyResult.riskScore = riskResult.score;
   policyResult.riskLevel = riskResult.level;
+
+  if (trustResult && trustResult.action === 'TERMINATE') {
+    jwtAuth.revokeSession(sessionId);
+    policyResult.decision = 'BLOCK';
+    policyResult.violations.push({ policy: 'trustDecay', message: `Trust score ${trustResult.trustScore}. Session terminated.` });
+  }
 
   const auditEntry = auditChain.logQuery(
     sessionId, session.userId, query, parsed, policyResult.decision, policyResult
@@ -81,7 +120,7 @@ router.post('/query/execute', (req, res) => {
 
   if (anomalies.length > 0) {
     anomalies.forEach(a => {
-      auditChain.logAnomaly(sessionId, session.userId, a.type, a);
+      auditChain.logAnomaly(sessionId, session.userId, a.type || 'UNKNOWN', a);
     });
   }
 
@@ -93,6 +132,8 @@ router.post('/query/execute', (req, res) => {
     riskScore: riskResult.score,
     riskLevel: riskResult.level,
     riskBreakdown: riskResult.breakdown,
+    trustScore: trustResult ? trustResult.trustScore : null,
+    trustAction: trustResult ? trustResult.action : null,
     parsed: {
       operation: parsed.operation,
       tables: parsed.tables,
@@ -100,7 +141,8 @@ router.post('/query/execute', (req, res) => {
       touchesSensitive: parsed.touchesSensitive
     },
     appliedPolicies: policyResult.appliedPolicies,
-    anomalies: anomalies.length > 0 ? anomalies : undefined
+    anomalies: anomalies.length > 0 ? anomalies : undefined,
+    behavioralDeviation: twinDeviation.deviation ? twinDeviation : undefined
   };
 
   if (policyResult.decision === 'BLOCK') {
@@ -110,6 +152,9 @@ router.post('/query/execute', (req, res) => {
   }
 
   response.warnings = policyResult.warnings;
+  if (trustResult && trustResult.action === 'REAUTH_REQUIRED') {
+    response.warnings.push(`Trust score low (${trustResult.trustScore}). Step-up re-authentication recommended.`);
+  }
   if (policyResult.warnings.length > 0) {
     response.vaultsense = `[VaultSense Warning]: ${policyResult.warnings.join('. ')}`;
   } else {
@@ -256,6 +301,48 @@ router.get('/maker-checker/history', (req, res) => {
   res.json(makerChecker.getHistory());
 });
 
+// Honeytoken routes
+router.get('/honeytokens', (req, res) => {
+  res.json(honeytoken.getAll());
+});
+
+router.get('/honeytokens/triggers', (req, res) => {
+  res.json(honeytoken.getTriggers());
+});
+
+router.get('/honeytokens/stats', (req, res) => {
+  res.json(honeytoken.getStats());
+});
+
+router.post('/honeytokens', (req, res) => {
+  const ht = honeytoken.addHoneytoken(req.body);
+  res.json(ht);
+});
+
+// Trust decay routes
+router.get('/trust/:sessionId', (req, res) => {
+  const trust = trustDecay.getTrust(req.params.sessionId);
+  res.json(trust || { message: 'No trust data' });
+});
+
+router.get('/trust', (req, res) => {
+  res.json(trustDecay.getAllTrustScores());
+});
+
+// Behavioral twin routes
+router.get('/behavioral-twin/:userId', (req, res) => {
+  const model = behavioralTwin.getModel(req.params.userId);
+  res.json(model || { message: 'No behavioral model yet' });
+});
+
+router.get('/behavioral-twin/:userId/predict', (req, res) => {
+  res.json(behavioralTwin.predict(req.params.userId));
+});
+
+router.get('/behavioral-twins', (req, res) => {
+  res.json(behavioralTwin.getAllModels());
+});
+
 router.get('/dashboard/stats', (req, res) => {
   const auditStats = auditChain.getStats();
   const anomalyStats = anomalyDetector.getStats();
@@ -275,7 +362,9 @@ router.get('/dashboard/stats', (req, res) => {
     criticalAnomalies: anomalyStats.bySeverity.CRITICAL || 0,
     chainIntegrity: auditChain.verifyChain().valid,
     auditEntries: auditStats.totalEntries,
-    activeTickets: ticketService.getActiveTickets().length
+    activeTickets: ticketService.getActiveTickets().length,
+    honeytokenTriggers: honeytoken.getStats().totalTriggers,
+    honeytokenCount: honeytoken.getStats().totalHoneytokens
   });
 });
 
