@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VaultSense - Context-Aware JIT Proxy Gateway</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <h1>VAULTSENSE</h1>
+        <p>JIT Proxy Gateway</p>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-item active" data-page="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </div>
+        <div class="nav-item" data-page="terminal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          SQL Terminal
+        </div>
+        <div class="nav-item" data-page="audit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Audit Chain
+        </div>
+        <div class="nav-item" data-page="sessions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Sessions
+        </div>
+        <div class="nav-item" data-page="tickets">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Tickets
+        </div>
+        <div class="nav-item" data-page="policies">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Policies
+        </div>
+        <div class="nav-item" data-page="anomalies">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Anomalies
+        </div>
+        <div class="nav-item" data-page="compliance">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          Compliance
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div>HACKZ 2026</div>
+        <div class="chain-status">
+          <span class="chain-dot" id="chainDot"></span>
+          <span id="chainStatus">Chain: Intact</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- Dashboard Page -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <h2>Security Operations Dashboard</h2>
+          <div class="header-actions">
+            <button class="btn" onclick="refreshDashboard()">Refresh</button>
+            <button class="btn primary" onclick="runDemo()">Run Demo Scenario</button>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card cyan">
+            <div class="stat-label">Active Sessions</div>
+            <div class="stat-value" id="statSessions">0</div>
+            <div class="stat-change" style="color:var(--accent-cyan)">JIT Authenticated</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-label">Allowed Queries</div>
+            <div class="stat-value" id="statAllowed">0</div>
+            <div class="stat-change" style="color:var(--accent-green)">Within scope</div>
+          </div>
+          <div class="stat-card red">
+            <div class="stat-label">Blocked Queries</div>
+            <div class="stat-value" id="statBlocked">0</div>
+            <div class="stat-change" style="color:var(--accent-red)">Policy violations</div>
+          </div>
+          <div class="stat-card yellow">
+            <div class="stat-label">Anomalies</div>
+            <div class="stat-value" id="statAnomalies">0</div>
+            <div class="stat-change" style="color:var(--accent-yellow)">Behavioral alerts</div>
+          </div>
+          <div class="stat-card purple">
+            <div class="stat-label">Audit Entries</div>
+            <div class="stat-value" id="statAudit">0</div>
+            <div class="stat-change" style="color:var(--accent-purple)">Hash-chained</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Live Query Feed</h3>
+              <span style="color:var(--accent-green);font-size:11px">&#9679; Real-time</span>
+            </div>
+            <div class="panel-body query-feed" id="queryFeed">
+              <div style="color:var(--text-muted);text-align:center;padding:40px">
+                Waiting for queries... Use the SQL Terminal or run a demo scenario.
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Recent Anomaly Alerts</h3>
+              <span style="color:var(--accent-yellow);font-size:11px">&#9679; Monitoring</span>
+            </div>
+            <div class="panel-body" id="anomalyFeed">
+              <div style="color:var(--text-muted);text-align:center;padding:40px">
+                No anomalies detected. System nominal.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Terminal Page -->
+      <div class="page" id="page-terminal">
+        <div class="page-header">
+          <h2>SQL Terminal - Interactive Proxy</h2>
+          <div class="header-actions">
+            <select id="userSelect" class="btn" style="appearance:auto">
+              <option value="">Select User</option>
+              <option value="dba_rajesh">DBA Rajesh</option>
+              <option value="dba_amit">DBA Amit</option>
+              <option value="unauthorized_user">Unauthorized User</option>
+            </select>
+            <select id="ticketSelect" class="btn" style="appearance:auto">
+              <option value="">Select Ticket</option>
+              <option value="T-1001">T-1001: Quarterly Reconciliation</option>
+              <option value="T-1002">T-1002: Customer Data Export</option>
+              <option value="T-1003">T-1003: Interest Bug Fix</option>
+              <option value="T-1004">T-1004: VIP Report (PENDING)</option>
+              <option value="T-1005">T-1005: Maintenance (EXPIRED)</option>
+            </select>
+            <button class="btn primary" onclick="authenticate()">Authenticate</button>
+          </div>
+        </div>
+
+        <div class="demo-controls">
+          <div class="demo-scenario" onclick="insertQuery('SELECT * FROM accounts WHERE type = \'CURRENT\'')">Valid SELECT</div>
+          <div class="demo-scenario" onclick="insertQuery('SELECT * FROM vip_customers')">VIP Access</div>
+          <div class="demo-scenario" onclick="insertQuery('DELETE FROM transactions')">Bulk DELETE</div>
+          <div class="demo-scenario" onclick="insertQuery('DROP TABLE audit_master')">DROP Audit</div>
+          <div class="demo-scenario" onclick="insertQuery('UPDATE loan_approvals SET amount = 99999999 WHERE loan_id = \'LN-501\'')">Modify Loan</div>
+          <div class="demo-scenario" onclick="insertQuery('SELECT * FROM accounts UNION SELECT * FROM officer_credentials')">SQL Injection</div>
+          <div class="demo-scenario" onclick="insertQuery('SELECT customer_id, name, kyc_status FROM customers WHERE kyc_status = \'PENDING\'')">KYC Query</div>
+        </div>
+
+        <div class="terminal">
+          <div class="terminal-header">
+            <span class="terminal-dot red"></span>
+            <span class="terminal-dot yellow"></span>
+            <span class="terminal-dot green"></span>
+            <span class="terminal-title">VaultSense Proxy Terminal — mysql://proxy@localhost:3307</span>
+          </div>
+          <div class="terminal-body">
+            <div class="terminal-output" id="terminalOutput"><span class="system">VaultSense Context-Aware JIT Proxy Gateway v1.0.0</span>
+<span class="info">Zero Standing Privileges Enforced</span>
+<span class="dim">Authenticate with a valid ITSM ticket to begin.</span>
+<span class="dim">────────────────────────────────────────────────</span>
+</div>
+            <div class="terminal-input-line">
+              <span class="terminal-prompt" id="terminalPrompt">vaultsense&gt;</span>
+              <input type="text" class="terminal-input" id="terminalInput" placeholder="Type SQL query..." onkeydown="handleTerminalKey(event)" disabled>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:20px">
+          <div class="panel-header">
+            <h3>Query Analysis</h3>
+          </div>
+          <div class="panel-body" id="queryAnalysis" style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted)">
+            Execute a query to see real-time policy evaluation and risk analysis.
+          </div>
+        </div>
+      </div>
+
+      <!-- Audit Chain Page -->
+      <div class="page" id="page-audit">
+        <div class="page-header">
+          <h2>Immutable Audit Chain</h2>
+          <div class="header-actions">
+            <button class="btn" onclick="verifyChain()">Verify Chain Integrity</button>
+            <button class="btn danger" onclick="simulateTamper()">Simulate Tamper Attack</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Chain Verification</h3>
+            <span id="chainVerifyStatus" style="font-size:12px;color:var(--accent-green)">&#10003; Chain Intact</span>
+          </div>
+          <div class="panel-body" id="chainVerifyDetails"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Audit Entries (SHA-256 Hash Chain)</h3>
+          </div>
+          <div class="panel-body" id="auditChainView" style="max-height:500px;overflow-y:auto"></div>
+        </div>
+      </div>
+
+      <!-- Sessions Page -->
+      <div class="page" id="page-sessions">
+        <div class="page-header">
+          <h2>Active Sessions</h2>
+          <div class="header-actions">
+            <button class="btn" onclick="loadSessions()">Refresh</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-body">
+            <table class="session-table">
+              <thead>
+                <tr>
+                  <th>Session ID</th>
+                  <th>User</th>
+                  <th>Ticket</th>
+                  <th>Queries</th>
+                  <th>Blocked</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="sessionsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tickets Page -->
+      <div class="page" id="page-tickets">
+        <div class="page-header">
+          <h2>ITSM Tickets</h2>
+          <div class="header-actions">
+            <button class="btn" onclick="loadTickets()">Refresh</button>
+          </div>
+        </div>
+        <div id="ticketsList"></div>
+      </div>
+
+      <!-- Policies Page -->
+      <div class="page" id="page-policies">
+        <div class="page-header">
+          <h2>Security Policies</h2>
+        </div>
+        <div class="policy-grid" id="policyGrid"></div>
+      </div>
+
+      <!-- Anomalies Page -->
+      <div class="page" id="page-anomalies">
+        <div class="page-header">
+          <h2>Anomaly Detection</h2>
+          <div class="header-actions">
+            <button class="btn" onclick="loadAnomalies()">Refresh</button>
+          </div>
+        </div>
+        <div class="stats-grid" id="anomalyStats"></div>
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Anomaly Alerts</h3>
+          </div>
+          <div class="panel-body" id="anomalyList"></div>
+        </div>
+      </div>
+
+      <!-- Compliance Page -->
+      <div class="page" id="page-compliance">
+        <div class="page-header">
+          <h2>Regulatory Compliance</h2>
+          <div class="header-actions">
+            <select id="complianceRange" class="btn" style="appearance:auto" onchange="loadCompliance()">
+              <option value="last_1h">Last Hour</option>
+              <option value="last_24h" selected>Last 24 Hours</option>
+              <option value="last_7d">Last 7 Days</option>
+            </select>
+            <button class="btn primary" onclick="loadCompliance()">Generate Report</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <h3>RBI Cybersecurity Framework Compliance</h3>
+          </div>
+          <div class="panel-body">
+            <div class="compliance-grid" id="rbiCompliance"></div>
+          </div>
+        </div>
+        <div class="two-col" style="margin-top:20px">
+          <div class="panel">
+            <div class="panel-header"><h3>Report Summary</h3></div>
+            <div class="panel-body" id="complianceSummary"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><h3>Top Blocked Operations</h3></div>
+            <div class="panel-body" id="topBlocked"></div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
